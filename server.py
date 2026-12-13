@@ -525,22 +525,36 @@ def scroll(dy: int, dx: int = 0) -> dict[str, Any]:
 
 
 @mcp.tool()
-def type_text(text: str, key_delay_ms: int = 12) -> dict[str, Any]:
+def type_text(text: str, key_delay_ms: int = 80, key_hold_ms: int = 20) -> dict[str, Any]:
     """Type literal ASCII text via ydotool (passed over stdin so escaping/flags are safe).
 
     Note: `ydotool type` emits US-QWERTY evdev scancodes (printable ASCII);
     non-ASCII Unicode characters may be skipped or mangled.
 
+    Timing: apps can drop back-to-back presses of the same key when hold + delay
+    is under ~100 ms (tested in KCalc: "1000000" typed as "100" at 12 ms delay /
+    20 ms hold; all seven digits landed at 100 ms total). Defaults give ~100 ms
+    per key (about 10 chars/sec).
+
     Args:
         text: The text string to type.
-        key_delay_ms: Delay in milliseconds between key events (default 12).
+        key_delay_ms: Delay in milliseconds between keys (default 80).
+        key_hold_ms: How long each key is held down in milliseconds (default 20).
     """
     if key_delay_ms < 0 or key_delay_ms > 500:
         raise ToolError(f"key_delay_ms must be between 0 and 500, got {key_delay_ms}")
+    if key_hold_ms < 0 or key_hold_ms > 500:
+        raise ToolError(f"key_hold_ms must be between 0 and 500, got {key_hold_ms}")
     _ensure_ydotool_ready()
-    timeout = max(15.0, (len(text) * max(key_delay_ms, 1) * 4 / 1000.0) + 10.0)
+    per_key = max(key_delay_ms + key_hold_ms, 1)
+    timeout = max(15.0, (len(text) * per_key * 2 / 1000.0) + 10.0)
     _run(
-        ["ydotool", "type", "--key-delay", str(key_delay_ms), "--file", "-"],
+        [
+            "ydotool", "type",
+            "--key-delay", str(key_delay_ms),
+            "--key-hold", str(key_hold_ms),
+            "--file", "-",
+        ],
         input_bytes=text.encode("utf-8"),
         timeout=timeout,
     )
@@ -548,14 +562,14 @@ def type_text(text: str, key_delay_ms: int = 12) -> dict[str, Any]:
 
 
 @mcp.tool()
-def key(keys: str, key_delay_ms: int = 12) -> dict[str, Any]:
+def key(keys: str, key_delay_ms: int = 35) -> dict[str, Any]:
     """Send key presses or chord combinations via ydotool.
 
     Args:
         keys: Key name, chord, sequence, or raw ydotool keycode events.
             Examples: `"Return"`, `"Escape"`, `"Ctrl+c"`, `"Alt+Tab"`,
             `"Ctrl+Shift+t"`, `"Super+d"`, `"Up Down Return"`, or `"28:1 28:0"`.
-        key_delay_ms: Delay in milliseconds between key events (default 12).
+        key_delay_ms: Delay in milliseconds between key events (default 35).
     """
     if key_delay_ms < 0 or key_delay_ms > 500:
         raise ToolError(f"key_delay_ms must be between 0 and 500, got {key_delay_ms}")
