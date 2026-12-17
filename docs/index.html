@@ -548,7 +548,7 @@
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="sway">Sway</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="gnome">GNOME / Ubuntu</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="wlroots">Niri / River / wlroots</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="x11">MX Linux / Older Hardware (X11)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="x11">Linux Mint / MX Linux (X11)</button>
       </div>
 
       <div class="tab-panel active" id="panel-auto">
@@ -652,7 +652,7 @@
 
       <div class="tab-panel" id="panel-x11">
         <div class="panel-top">
-          <h3 class="panel-title">MX Linux / Older Hardware (X11 &amp; SysVinit)</h3>
+          <h3 class="panel-title">Linux Mint / MX Linux &amp; Older Hardware (X11)</h3>
           <span class="badge badge-native">Lightweight X11 Backend</span>
         </div>
         <p style="color: var(--muted); margin: 0;">
@@ -697,14 +697,14 @@
         <div class="card">
           <h3>🎬 Live Wayland Demo</h3>
           <p>
-            Watch an AI agent drive a live KDE Plasma Wayland desktop—hitting pixel-exact targets in the built-in 13-point visual verification arena.
+            Watch Waypoint drive a live Linux Wayland desktop—zero connectors, zero browser extensions, zero X11.
           </p>
-          <div class="demo-frame" id="demo-container">
-            <strong>Live Demo Clip Coming Right Up</strong>
-            Run the self-contained 13-point bullseye verification arena yourself via <code>scripts/test_target.html</code> and <code>docs/TESTING.md</code>.
-          </div>
+          <video controls autoplay muted loop playsinline style="width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #0a0f16;">
+            <source src="assets/waypoint-demo.mp4" type="video/mp4" />
+            Your browser does not support inline video. <a href="assets/waypoint-demo.mp4">Download waypoint-demo.mp4</a>.
+          </video>
           <p style="font-size: 0.86rem;">
-            Want to verify your own machine? Run <code>.venv/bin/python scripts/verify.py</code> for a non-destructive end-to-end check.
+            Want to verify your own machine? Run <code>.venv/bin/python scripts/verify.py</code> or open <code>scripts/test_target.html</code> for the 13-point visual arena.
           </p>
         </div>
       </div>

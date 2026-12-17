@@ -1,0 +1,29 @@
+name: Compositor / Distro Report
+description: Report test results (working or quirks) on Hyprland, Sway, GNOME, Mint, MX Linux, or multi-monitor setups
+title: "[Desktop Report]: "
+labels: ["compatibility"]
+body:
+  - type: dropdown
+    id: status
+    attributes:
+      label: Result
+      options:
+        - Works cleanly
+        - Works with minor quirks
+        - Blocked / needs fix
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Distro, Desktop & Monitor Setup
+      placeholder: "e.g. Fedora 41 / Sway / 1x 4K @ 1.5x scaling"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Notes & verify.py output
+      placeholder: Share what worked, any scaling/pointer quirks, or verify.py output.
+    validations:
+      required: true

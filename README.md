@@ -51,7 +51,7 @@ All pointer and keyboard input runs straight through `/dev/uinput` via `ydotoold
 | **Sway** | `swaymsg -t get_outputs` | `grim` (+ Pillow logical scale) | Scoped via `swaymsg input ... accel_profile flat` | Native Backend |
 | **wlroots** *(River, Niri, Wayfire, LabWC)* | `wlr-randr --json` | `grim` (+ Pillow logical scale) | Compositor config | Native Backend |
 | **GNOME (Mutter)** | `busctl` `Mutter.DisplayConfig` | `gnome-screenshot` / Shell D-Bus | System mouse profile | Native Backend |
-| **MX Linux / Older Hardware (X11)** *(Xfce, Fluxbox, Mint, SysVinit)* | `xrandr --query` | `xfce4-screenshooter` / `scrot` / `import` | Direct `xdotool` (no `systemd` needed) | Lightweight X11 Fallback |
+| **Linux Mint / MX Linux (X11)** *(Cinnamon, Xfce, Fluxbox, MATE, SysVinit)* | `xrandr --query` | `xfce4-screenshooter` / `scrot` / `import` | Direct `xdotool` (no `systemd` needed) | Lightweight X11 Fallback |
 
 ## How Waypoint Compares
 

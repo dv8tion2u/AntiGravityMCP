@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug or setup issue in Waypoint
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Desktop / Backend
+      options:
+        - KDE Plasma (Wayland)
+        - Hyprland (Wayland)
+        - Sway (Wayland)
+        - wlroots (Niri / River / Wayfire / LabWC)
+        - GNOME / Ubuntu (Wayland)
+        - Linux Mint / MX Linux / Xfce (X11)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Linux Distro & Version
+      placeholder: "e.g. Linux Mint 22, MX Linux 23, CachyOS, Fedora 41, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      placeholder: Clear description of what you expected vs. what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: verify_output
+    attributes:
+      label: Output of verify.py (optional)
+      description: Run `.venv/bin/python scripts/verify.py` and paste the output here (no personal data).
+      render: shell
