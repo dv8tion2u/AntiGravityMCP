@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Waypoint Kill Switch
+GenericName=Stop AI Desktop Input
+Comment=Immediately revoke Waypoint AI mouse and keyboard control at the OS level
+Exec=/path/to/waypoint/scripts/kill.sh
+Icon=process-stop
+Terminal=false
+Categories=System;Utility;
+Keywords=waypoint;kill;stop;ai;mcp;ydotool;

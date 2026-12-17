@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Non-destructive end-to-end verification for kde-wayland-mcp."""
+"""Non-destructive end-to-end verification for Waypoint."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ async def run_mcp_checks() -> None:
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             init = await session.initialize()
-            assert init.server_info.name == "kde-wayland-mcp"
+            assert init.server_info.name == "waypoint"
             tools = await session.list_tools()
             names = [t.name for t in tools.tools]
             expected = [
@@ -69,7 +69,7 @@ def main() -> None:
     info = server.screen_info()
     w, h = info["screen"]["width"], info["screen"]["height"]
     assert w > 0 and h > 0, info
-    print(f"screen_info: {w}x{h} logical")
+    print(f"screen_info ({info['backend']}): {w}x{h} logical")
 
     shot = server.screenshot()
     meta = json.loads(shot[0].text)

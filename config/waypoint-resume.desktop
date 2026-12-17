@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Waypoint Resume
+GenericName=Re-enable AI Desktop Input
+Comment=Re-enable Waypoint AI mouse and keyboard control after stopping with the Kill Switch
+Exec=/path/to/waypoint/scripts/resume.sh
+Icon=media-playback-start
+Terminal=false
+Categories=System;Utility;
+Keywords=waypoint;resume;start;ai;mcp;ydotool;

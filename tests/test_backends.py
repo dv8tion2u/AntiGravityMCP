@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Unit tests for Waypoint's multi-compositor Wayland backends."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image as PILImage
+
+REPO_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_DIR))
+
+import server  # noqa: E402
+from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
+
+
+class TestBackendDetection(unittest.TestCase):
+    def test_explicit_override(self) -> None:
+        for backend in ("kde", "hyprland", "sway", "wlroots", "gnome", "x11"):
+            self.assertEqual(server._detect_backend({"WAYPOINT_BACKEND": backend}), backend)
+
+    def test_invalid_override_raises(self) -> None:
+        with self.assertRaises(ToolError):
+            server._detect_backend({"WAYPOINT_BACKEND": "bogus"})
+
+    def test_x11_mx_linux_detection(self) -> None:
+        self.assertEqual(server._detect_backend({"XDG_SESSION_TYPE": "x11"}), "x11")
+        self.assertEqual(server._detect_backend({"DISPLAY": ":0"}), "x11")
+        self.assertEqual(server._detect_backend({"XDG_CURRENT_DESKTOP": "XFCE"}), "x11")
+        # Wayland display present with XWayland DISPLAY still prefers Wayland compositor
+        self.assertEqual(
+            server._detect_backend(
+                {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0", "XDG_CURRENT_DESKTOP": "KDE"}
+            ),
+            "kde",
+        )
+
+    def test_env_signatures(self) -> None:
+        self.assertEqual(
+            server._detect_backend({"HYPRLAND_INSTANCE_SIGNATURE": "abc123"}),
+            "hyprland",
+        )
+        self.assertEqual(
+            server._detect_backend({"SWAYSOCK": "/run/user/1000/sway-ipc.sock"}),
+            "sway",
+        )
+
+    def test_xdg_current_desktop(self) -> None:
+        self.assertEqual(server._detect_backend({"XDG_CURRENT_DESKTOP": "KDE"}), "kde")
+        self.assertEqual(server._detect_backend({"XDG_CURRENT_DESKTOP": "ubuntu:GNOME"}), "gnome")
+        self.assertEqual(server._detect_backend({"XDG_CURRENT_DESKTOP": "niri"}), "wlroots")
+        self.assertEqual(server._detect_backend({"XDG_CURRENT_DESKTOP": "river"}), "wlroots")
+
+
+class TestScreenInfoParsers(unittest.TestCase):
+    def test_kde_parser(self) -> None:
+        raw = {
+            "screen": {"currentSize": {"width": 2560, "height": 1440}},
+            "outputs": [
+                {
+                    "name": "DP-1",
+                    "enabled": True,
+                    "connected": True,
+                    "priority": 1,
+                    "pos": {"x": 0, "y": 0},
+                    "scale": 1.5,
+                    "size": {"width": 3840, "height": 2160},
+                    "currentModeId": "1",
+                    "modes": [{"id": "1", "refreshRate": 144.0}],
+                    "rotation": 1,
+                }
+            ],
+        }
+        info = server._parse_screen_info_kde(raw)
+        self.assertEqual(info["backend"], "kde")
+        self.assertEqual(info["screen"], {"width": 2560, "height": 1440})
+        self.assertEqual(info["outputs"][0]["logical_size"], {"width": 2560, "height": 1440})
+        self.assertEqual(info["outputs"][0]["refresh_rate"], 144.0)
+
+    def test_hyprland_parser_with_rotation_and_scale(self) -> None:
+        raw = [
+            {
+                "name": "DP-1",
+                "width": 3840,
+                "height": 2160,
+                "refreshRate": 120.0,
+                "x": 0,
+                "y": 0,
+                "scale": 1.5,
+                "transform": 0,
+                "focused": True,
+                "disabled": False,
+            },
+            {
+                "name": "HDMI-A-1",
+                "width": 1920,
+                "height": 1080,
+                "refreshRate": 60.0,
+                "x": 2560,
+                "y": 0,
+                "scale": 1.0,
+                "transform": 1,  # 90 deg portrait
+                "focused": False,
+                "disabled": False,
+            },
+        ]
+        info = server._parse_screen_info_hyprland(raw)
+        self.assertEqual(info["backend"], "hyprland")
+        self.assertEqual(info["outputs"][0]["logical_size"], {"width": 2560, "height": 1440})
+        self.assertEqual(info["outputs"][1]["logical_size"], {"width": 1080, "height": 1920})
+        self.assertEqual(info["screen"], {"width": 3640, "height": 1920})
+
+    def test_sway_parser(self) -> None:
+        raw = [
+            {
+                "name": "DP-2",
+                "active": True,
+                "focused": True,
+                "scale": 1.25,
+                "transform": "normal",
+                "rect": {"x": 0, "y": 0, "width": 2048, "height": 1152},
+                "current_mode": {"width": 2560, "height": 1440, "refresh": 143998},
+            }
+        ]
+        info = server._parse_screen_info_sway(raw)
+        self.assertEqual(info["backend"], "sway")
+        self.assertEqual(info["screen"], {"width": 2048, "height": 1152})
+        self.assertEqual(info["outputs"][0]["refresh_rate"], 143.998)
+
+    def test_wlroots_parser(self) -> None:
+        raw = [
+            {
+                "name": "eDP-1",
+                "enabled": True,
+                "position": {"x": 0, "y": 0},
+                "scale": 2.0,
+                "transform": "normal",
+                "modes": [
+                    {"width": 2880, "height": 1800, "refresh": 60.0, "current": True},
+                    {"width": 1920, "height": 1200, "refresh": 60.0, "current": False},
+                ],
+            }
+        ]
+        info = server._parse_screen_info_wlroots(raw)
+        self.assertEqual(info["backend"], "wlroots")
+        self.assertEqual(info["screen"], {"width": 1440, "height": 900})
+        self.assertEqual(info["outputs"][0]["physical_size"], {"width": 2880, "height": 1800})
+
+    def test_gnome_busctl_parser(self) -> None:
+        raw = {
+            "type": "ua((ssss)a(siiddada{sv})a{sv})a(iiduba(ssss)a{sv})a{sv}",
+            "data": [
+                1,
+                [
+                    [
+                        ["DP-1", "DEL", "U2723QE", "12345"],
+                        [
+                            [
+                                "3840x2160@60",
+                                3840,
+                                2160,
+                                60.0,
+                                2.0,
+                                [1.0, 1.5, 2.0],
+                                {"is-current": {"type": "b", "data": True}},
+                            ]
+                        ],
+                        {},
+                    ],
+                    [
+                        ["HDMI-1", "SAM", "OffMon", "999"],
+                        [
+                            [
+                                "1920x1080@60",
+                                1920,
+                                1080,
+                                60.0,
+                                1.0,
+                                [1.0],
+                                {"is-current": {"type": "b", "data": True}},
+                            ]
+                        ],
+                        {},
+                    ],
+                ],
+                [
+                    [0, 0, 1.5, 0, True, [["DP-1", "DEL", "U2723QE", "12345"]], {}],
+                ],
+                {},
+            ],
+        }
+        info = server._parse_screen_info_gnome(raw)
+        self.assertEqual(info["backend"], "gnome")
+        self.assertEqual(info["screen"], {"width": 2560, "height": 1440})
+        self.assertEqual(len(info["outputs"]), 2)
+        self.assertTrue(info["outputs"][0]["enabled"])
+        self.assertTrue(info["outputs"][0]["primary"])
+        self.assertFalse(info["outputs"][1]["enabled"])
+
+    def test_x11_xrandr_parser(self) -> None:
+        raw = """Screen 0: minimum 320 x 200, current 1366 x 768, maximum 8192 x 8192
+LVDS-1 connected primary 1366x768+0+0 (normal left inverted right x axis y axis) 309mm x 174mm
+   1366x768      60.00*+
+   1280x720      60.00
+VGA-1 disconnected (normal left inverted right x axis y axis)
+"""
+        info = server._parse_screen_info_x11(raw)
+        self.assertEqual(info["backend"], "x11")
+        self.assertEqual(info["screen"], {"width": 1366, "height": 768})
+        self.assertEqual(len(info["outputs"]), 1)
+        self.assertTrue(info["outputs"][0]["primary"])
+        self.assertEqual(info["outputs"][0]["refresh_rate"], 60.0)
+
+
+class TestX11KeysAndKillSwitch(unittest.TestCase):
+    def test_x11_key_mapping(self) -> None:
+        self.assertEqual(server._parse_x11_key_spec("Return"), ["Return"])
+        self.assertEqual(server._parse_x11_key_spec("Ctrl+c"), ["ctrl+c"])
+        self.assertEqual(server._parse_x11_key_spec("Ctrl+Shift+t"), ["ctrl+shift+t"])
+        self.assertEqual(server._parse_x11_key_spec("Super+d Escape"), ["super+d", "Escape"])
+
+    def test_kill_switch_lockfile_blocks_input(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lock = Path(tmpdir) / "kill.lock"
+            with mock.patch.object(server, "_kill_lock_path", return_value=lock):
+                server._check_kill_switch()  # unlocked -> OK
+                lock.touch()
+                with self.assertRaises(ToolError):
+                    server.mouse_move(10, 10)
+                with self.assertRaises(ToolError):
+                    server.click(10, 10)
+                with self.assertRaises(ToolError):
+                    server.scroll(1)
+                with self.assertRaises(ToolError):
+                    server.type_text("hi")
+                with self.assertRaises(ToolError):
+                    server.key("Return")
+                lock.unlink()
+                server._check_kill_switch()  # resumed -> OK
+
+
+class TestScreenshotScaling(unittest.TestCase):
+    def test_grim_resized_to_logical_when_not_native(self) -> None:
+        fake_info = {
+            "backend": "hyprland",
+            "coordinate_space": "logical",
+            "screen": {"width": 1280, "height": 720},
+            "outputs": [
+                {
+                    "name": "DP-1",
+                    "enabled": True,
+                    "scale": 2.0,
+                    "physical_size": {"width": 2560, "height": 1440},
+                    "logical_size": {"width": 1280, "height": 720},
+                }
+            ],
+        }
+
+        def fake_capture(backend: str, tmp_path: str, **kwargs: object) -> None:
+            PILImage.new("RGB", (2560, 1440), color=(10, 20, 30)).save(tmp_path, format="PNG")
+
+        with (
+            mock.patch.object(server, "_get_screen_info", return_value=fake_info),
+            mock.patch.object(server, "_capture_screenshot_file", side_effect=fake_capture),
+        ):
+            res_logical = server.screenshot(native_resolution=False)
+            meta_logical = json.loads(res_logical[0].text)
+            self.assertEqual(meta_logical["image_size"], {"width": 1280, "height": 720})
+            self.assertEqual(meta_logical["backend"], "hyprland")
+
+            res_native = server.screenshot(native_resolution=True)
+            meta_native = json.loads(res_native[0].text)
+            self.assertEqual(meta_native["image_size"], {"width": 2560, "height": 1440})
+
+
+if __name__ == "__main__":
+    unittest.main()

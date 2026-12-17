@@ -1,8 +1,8 @@
 # Testing Protocol
 
-`kde-wayland-mcp` is verified using a 4-tier testing protocol covering unit/MCP protocol smoke checks, isolated visual target verification, native KDE Qt6/Wayland application interaction, and daemon resilience / edge-case checks.
+**Waypoint** is verified using a 4-tier testing protocol covering multi-compositor unit tests, non-destructive live MCP smoke checks, isolated visual target verification, native Wayland application interaction, and daemon resilience / edge-case checks.
 
-> **Execution model:** Tier 0 is automated via `scripts/verify.py`. Tiers 1–3 are live runbooks executed by an MCP client/agent (or human) against an active KDE Plasma Wayland desktop.
+> **Execution model:** Unit tests (`tests/test_backends.py`) and Tier 0 (`scripts/verify.py`) are automated. Tiers 1–3 are live runbooks executed by an AI client (or human) against an active Wayland desktop.
 
 ---
 
@@ -11,14 +11,15 @@
 Verifies local prerequisites and the MCP stdio server without disturbing open windows:
 
 - `server._parse_key_spec(...)` key names, chords (`Ctrl+c`, `Ctrl+Shift+t`, `Alt+Tab`), and raw evdev tokens
-- `screen_info()` (`kscreen-doctor -j` logical resolution & scaling)
-- `screenshot()` (`spectacle -f -b -n --scaled` 1:1 PNG dimensions)
+- `screen_info()` (active compositor logical resolution & scaling)
+- `screenshot()` (compositor-native 1:1 logical PNG dimensions)
 - Harmless `scroll(0)`, `key("Shift")`, `type_text("")`, and `ydotool click 0x00` daemon connectivity
 - End-to-end MCP `stdio_client` handshake (`initialize`, `list_tools`, `call_tool`, `ToolError` handling)
 
 Run:
 
 ```bash
+.venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/verify.py
 ```
 

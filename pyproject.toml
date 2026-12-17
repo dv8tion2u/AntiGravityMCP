@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kde-wayland-mcp"
-version = "1.0.0"
-description = "Minimal pure-Wayland KDE Plasma desktop automation MCP server"
+name = "waypoint"
+version = "1.1.0"
+description = "Minimal pure-Wayland Linux desktop control MCP server (KDE Plasma, Hyprland, Sway, wlroots, GNOME)"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"
