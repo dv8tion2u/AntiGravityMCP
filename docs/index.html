@@ -332,6 +332,30 @@
       font-size: 0.86rem;
       color: var(--text);
     }
+    .code-wrap {
+      position: relative;
+      margin: 12px 0 0;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 14px 76px 14px 16px;
+    }
+    .code-copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(17, 24, 36, 0.92);
+      color: var(--cyan);
+      font-weight: 650;
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .code-copy-btn:hover { background: rgba(56, 189, 248, 0.22); }
+    .code-copy-btn:active { transform: scale(0.96); }
     pre {
       margin: 12px 0 0;
       padding: 14px 16px;
@@ -813,6 +837,28 @@
           btn.textContent = 'Select & Copy';
         }
       });
+    });
+
+    document.querySelectorAll('pre').forEach((pre) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent.trim());
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        } catch {
+          btn.textContent = 'Select';
+        }
+      });
+      wrap.appendChild(btn);
     });
   </script>
 </body>
