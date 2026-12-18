@@ -781,7 +781,7 @@ def _capture_screenshot_file(
     native_resolution: bool,
 ) -> None:
     if backend == "kde":
-        cmd = ["spectacle", "-f", "-b", "-n"]
+        cmd = ["spectacle", "-i", "-f", "-b", "-n"]
         if not native_resolution:
             cmd.append("--scaled")
         if include_pointer:
