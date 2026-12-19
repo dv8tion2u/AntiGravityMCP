@@ -203,8 +203,8 @@ done
 if [[ "$BACKEND" == "gnome" ]] && ! command -v gnome-screenshot >/dev/null 2>&1 && ! command -v gdbus >/dev/null 2>&1; then
   MISSING+=("gnome-screenshot")
 fi
-if [[ "$BACKEND" == "x11" ]] && ! command -v xfce4-screenshooter >/dev/null 2>&1 && ! command -v scrot >/dev/null 2>&1 && ! command -v import >/dev/null 2>&1; then
-  MISSING+=("xfce4-screenshooter (or scrot)")
+if [[ "$BACKEND" == "x11" ]] && ! command -v xfce4-screenshooter >/dev/null 2>&1 && ! command -v gnome-screenshot >/dev/null 2>&1 && ! command -v scrot >/dev/null 2>&1 && ! command -v import >/dev/null 2>&1; then
+  MISSING+=("xfce4-screenshooter (or gnome-screenshot / scrot)")
 fi
 
 if (( ${#MISSING[@]} > 0 )); then
@@ -219,8 +219,8 @@ if (( ${#MISSING[@]} > 0 )); then
 fi
 echo "    OK: ${REQUIRED_BINS[*]}"
 
-if ! python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)" >/dev/null 2>&1; then
-  echo "ERROR: Waypoint requires Python 3.12+ (found $(python3 --version 2>&1))."
+if ! python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then
+  echo "ERROR: Waypoint requires Python 3.10+ (found $(python3 --version 2>&1))."
   exit 1
 fi
 

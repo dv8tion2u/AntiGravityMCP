@@ -834,6 +834,12 @@ def _capture_screenshot_file(
                 cmd.insert(2, "-m")
             _run(cmd, timeout=20.0)
             return
+        if shutil.which("gnome-screenshot"):
+            cmd = ["gnome-screenshot", "-f", tmp_path]
+            if include_pointer:
+                cmd.append("-p")
+            _run(cmd, timeout=20.0)
+            return
         if shutil.which("scrot"):
             cmd = ["scrot", "-o"]
             if include_pointer:
@@ -845,7 +851,7 @@ def _capture_screenshot_file(
             _run(["import", "-window", "root", tmp_path], timeout=20.0)
             return
         raise ToolError(
-            "X11 screenshot requires xfce4-screenshooter, scrot, or ImageMagick (import)."
+            "X11 screenshot requires xfce4-screenshooter, gnome-screenshot, scrot, or ImageMagick (import)."
         )
 
     raise ToolError(f"Unsupported screenshot backend: {backend}")

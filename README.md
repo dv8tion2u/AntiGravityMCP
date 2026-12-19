@@ -8,7 +8,7 @@ Zero X11 · Zero XWayland hacks · Zero cloud subscriptions · 100% local & audi
 
 [![Pure Wayland](https://img.shields.io/badge/Wayland-Pure%20Native-38bdf8?style=flat-square)](https://dv8tion2u.github.io/waypoint/)
 [![Compositors](https://img.shields.io/badge/Desktops-KDE%20%7C%20Hyprland%20%7C%20Sway%20%7C%20wlroots%20%7C%20GNOME-34d399?style=flat-square)](#supported-wayland-compositors)
-[![Python](https://img.shields.io/badge/Python-3.12%2B-fbbf24?style=flat-square)](#requirements)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-fbbf24?style=flat-square)](#requirements)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![M8ven Score](https://m8ven.ai/badge/mcp/dv8tion2u-antigravitymcp-paw4wa?v=4f675eff9f6ef379a6fc4680a21424d6)](https://m8ven.ai/mcp/dv8tion2u-antigravitymcp-paw4wa?s=readme)
 
@@ -122,8 +122,8 @@ docs/                          # Static GitHub Pages landing site
 ## Requirements
 
 - **Desktop:** Linux on Wayland (KDE Plasma, Hyprland, Sway, wlroots, or GNOME), or X11 fallback (MX Linux, Linux Mint, Xfce, Cinnamon, Fluxbox, MATE).
-- **Python:** `3.12+` (`mcp>=2.0.0`, `pillow>=11.0.0`).
-- **System tools:** On Wayland, `ydotool` (`1.0.4+` with `ydotoold`) plus your compositor's native tools; on X11, `xdotool`, `xrandr`, and `xfce4-screenshooter` / `scrot` (auto-detected and checked by `scripts/install.sh` with exact distro install commands).
+- **Python:** `3.10+` (`mcp>=2.0.0`, `pillow>=11.0.0`) — works out of the box on MX Linux 23 (Debian 12 / Python 3.11) and Linux Mint 21/22.
+- **System tools:** On Wayland, `ydotool` (`1.0.4+` with `ydotoold`) plus your compositor's native tools; on X11, `xdotool`, `xrandr`, and `xfce4-screenshooter` / `gnome-screenshot` / `scrot` (auto-detected and checked by `scripts/install.sh` with exact distro install commands).
 - **Kernel headers:** `/usr/include/linux/input-event-codes.h` for named key resolution (`linux-api-headers` on Arch/CachyOS, `kernel-headers` on Fedora, `linux-libc-dev` on Debian/Ubuntu).
 - **`/dev/uinput` write access:** On distros where your user cannot already write to `/dev/uinput`, add a seat-scoped `uaccess` rule (no `input` group required):
   ```bash
