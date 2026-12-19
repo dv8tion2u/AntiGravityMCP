@@ -26,7 +26,7 @@ optdepends=(
 )
 install="$pkgname.install"
 source=("$pkgname-$pkgver.tar.gz::https://github.com/dv8tion2u/waypoint/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('7fe5fa678db4b6260baa9301998b318cfe25f9d4aacd22e658d790cd79c5581f')
 
 package() {
   cd "$srcdir/waypoint-$pkgver"

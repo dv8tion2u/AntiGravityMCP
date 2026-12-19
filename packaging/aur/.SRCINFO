@@ -1,0 +1,26 @@
+pkgbase = waypoint-mcp
+	pkgdesc = Offline Linux AI desktop control — local Wayland/X11 Skydive alternative
+	pkgver = 1.1.1
+	pkgrel = 1
+	url = https://github.com/dv8tion2u/waypoint
+	install = waypoint-mcp.install
+	arch = any
+	license = AGPL-3.0-or-later
+	depends = python
+	depends = python-mcp
+	depends = python-pillow
+	optdepends = ydotool: Wayland virtual input daemon (1.0.4+, required on Wayland)
+	optdepends = linux-api-headers: named key resolution (/usr/include/linux/input-event-codes.h)
+	optdepends = spectacle: KDE Plasma Wayland screenshots
+	optdepends = libkscreen: KDE Plasma Wayland display geometry (kscreen-doctor)
+	optdepends = grim: Hyprland, Sway, and wlroots screenshots
+	optdepends = wlr-randr: generic wlroots display geometry
+	optdepends = gnome-screenshot: GNOME Wayland / X11 screenshots
+	optdepends = xdotool: X11 fallback input (Xfce, Cinnamon, Fluxbox, MATE)
+	optdepends = xorg-xrandr: X11 fallback display geometry
+	optdepends = scrot: X11 fallback screenshots
+	optdepends = libnotify: desktop notifications for Kill Switch and Resume
+	source = waypoint-mcp-1.1.1.tar.gz::https://github.com/dv8tion2u/waypoint/archive/refs/tags/v1.1.1.tar.gz
+	sha256sums = 7fe5fa678db4b6260baa9301998b318cfe25f9d4aacd22e658d790cd79c5581f
+
+pkgname = waypoint-mcp
