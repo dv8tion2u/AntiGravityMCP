@@ -127,12 +127,18 @@ print_install_hint() {
     fedora:wlroots)  echo "  sudo dnf install ydotool grim wlr-randr kernel-headers" ;;
     fedora:gnome)    echo "  sudo dnf install ydotool gnome-screenshot kernel-headers" ;;
     fedora:x11)      echo "  sudo dnf install xdotool xrandr scrot" ;;
-    debian:kde)      echo "  sudo apt install ydotool spectacle kscreen linux-libc-dev" ;;
-    debian:hyprland) echo "  sudo apt install ydotool grim linux-libc-dev" ;;
-    debian:sway)     echo "  sudo apt install ydotool grim linux-libc-dev" ;;
-    debian:wlroots)  echo "  sudo apt install ydotool grim wlr-randr linux-libc-dev" ;;
-    debian:gnome)    echo "  sudo apt install ydotool gnome-screenshot linux-libc-dev" ;;
-    debian:x11)      echo "  sudo apt install xdotool x11-xserver-utils xfce4-screenshooter" ;;
+    debian:kde)      echo "  sudo apt install ydotool spectacle kscreen linux-libc-dev python3-venv" ;;
+    debian:hyprland) echo "  sudo apt install ydotool grim linux-libc-dev python3-venv" ;;
+    debian:sway)     echo "  sudo apt install ydotool grim linux-libc-dev python3-venv" ;;
+    debian:wlroots)  echo "  sudo apt install ydotool grim wlr-randr linux-libc-dev python3-venv" ;;
+    debian:gnome)    echo "  sudo apt install ydotool gnome-screenshot linux-libc-dev python3-venv" ;;
+    debian:x11)      echo "  sudo apt install xdotool x11-xserver-utils xfce4-screenshooter python3-venv" ;;
+    suse:kde)        echo "  sudo zypper install ydotool spectacle kscreen6 linux-glibc-devel" ;;
+    suse:hyprland)   echo "  sudo zypper install ydotool grim linux-glibc-devel" ;;
+    suse:sway)       echo "  sudo zypper install ydotool grim linux-glibc-devel" ;;
+    suse:wlroots)    echo "  sudo zypper install ydotool grim wlr-randr linux-glibc-devel" ;;
+    suse:gnome)      echo "  sudo zypper install ydotool gnome-screenshot linux-glibc-devel" ;;
+    suse:x11)        echo "  sudo zypper install xdotool xrandr scrot" ;;
     *)
       echo "  KDE Plasma: ydotool (1.0.4+), spectacle, kscreen/libkscreen"
       echo "  Hyprland:   ydotool (1.0.4+), hyprctl, grim"
@@ -197,6 +203,17 @@ if (( ${#MISSING[@]} > 0 )); then
 fi
 echo "    OK: ${REQUIRED_BINS[*]}"
 
+if ! python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)" >/dev/null 2>&1; then
+  echo "ERROR: Waypoint requires Python 3.12+ (found $(python3 --version 2>&1))."
+  exit 1
+fi
+
+if ! python3 -c "import venv, ensurepip" >/dev/null 2>&1; then
+  echo "ERROR: Python's venv/ensurepip module is missing."
+  print_install_hint "$DISTRO" "$BACKEND"
+  exit 1
+fi
+
 if [[ "$BACKEND" != "x11" ]]; then
   if [[ ! -f /usr/include/linux/input-event-codes.h ]]; then
     echo "WARNING: /usr/include/linux/input-event-codes.h not found (needed for named keys like 'Return' or 'Ctrl+c')."
@@ -226,12 +243,36 @@ sed "s|/path/to/waypoint|$REPO_DIR|g" "$REPO_DIR/config/waypoint-resume.desktop"
 echo "    Installed: Waypoint Kill Switch & Waypoint Resume in your app menu."
 
 if [[ "$BACKEND" != "x11" ]]; then
-  echo "==> [4/4] Configuring systemd user override for ydotoold (0600 user socket)"
-  mkdir -p "$HOME/.config/systemd/user/ydotool.service.d"
-  cp "$REPO_DIR/config/ydotool-override.conf" \
-     "$HOME/.config/systemd/user/ydotool.service.d/override.conf"
-  systemctl --user daemon-reload
-  systemctl --user reenable ydotool.service
+  echo "==> [4/4] Configuring systemd user service for ydotoold (0600 user socket)"
+  YDOTOOL_BIN="$(command -v ydotoold)"
+  if [[ -f /usr/lib/systemd/user/ydotool.service || -f /etc/systemd/user/ydotool.service ]]; then
+    mkdir -p "$HOME/.config/systemd/user/ydotool.service.d"
+    sed "s|/usr/bin/ydotoold|$YDOTOOL_BIN|g" "$REPO_DIR/config/ydotool-override.conf" \
+      > "$HOME/.config/systemd/user/ydotool.service.d/override.conf"
+    systemctl --user daemon-reload
+    systemctl --user reenable ydotool.service
+  else
+    mkdir -p "$HOME/.config/systemd/user"
+    rm -rf "$HOME/.config/systemd/user/ydotool.service.d"
+    cat > "$HOME/.config/systemd/user/ydotool.service" <<UNIT
+[Unit]
+Description=ydotool daemon (Waypoint 0600 user socket)
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=15
+
+[Service]
+ExecStart=$YDOTOOL_BIN --socket-path=%t/.ydotool_socket --socket-perm=0600
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
+UNIT
+    systemctl --user daemon-reload
+    systemctl --user enable ydotool.service
+  fi
   systemctl --user reset-failed ydotool.service 2>/dev/null || true
   systemctl --user restart ydotool.service
 

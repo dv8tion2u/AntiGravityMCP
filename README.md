@@ -2,7 +2,7 @@
 
 # Waypoint
 
-**Native Linux Wayland desktop control for any AI agent—in a single ~26 KB Python file.**
+**Native Linux Wayland desktop control for any AI agent—in a single ~43 KB Python file.**
 
 Zero X11 · Zero XWayland hacks · Zero cloud subscriptions · 100% local & auditable
 
@@ -60,7 +60,7 @@ All pointer and keyboard input runs straight through `/dev/uinput` via `ydotoold
 | **Linux Wayland Native** | **Yes** (5 compositors, zero X11) | No (macOS only) | Early preview (macOS first) | Breaks on Wayland & fractional scaling |
 | **AI Model Lock-In** | **None** (any MCP client / local LLM) | OpenAI ChatGPT Pro only | BYOK / MCP | N/A |
 | **Cost** | **$0** (AGPL-3.0 open source) | $100–$500/mo | $0 (MIT) | $0 |
-| **Footprint** | **~26 KB single Python file** | Closed desktop app | Swift app + Python stack | X11 dependency chain |
+| **Footprint** | **~43 KB single Python file** | Closed desktop app | Swift app + Python stack | X11 dependency chain |
 | **Privacy** | **100% local**, zero network listeners | Cloud video stream | Local/API | Local |
 
 ## Why This Exists
@@ -81,12 +81,12 @@ Most Linux desktop-automation tools rely on X11 (`xdotool`), break under fractio
 3. **Cold-boot `uaccess` race protection:** `config/ydotool-override.conf` binds `ydotool.service` to `graphical-session.target` with `RestartSec=2` so `ydotoold` waits for `systemd-logind` to apply the active seat's `/dev/uinput` ACL instead of burning through restarts at login.
 4. **Repeat-key pacing:** Tuned default `type_text` (`80 ms` delay / `20 ms` hold) and `key` (`35 ms` delay) timings prevent Qt/GTK/Electron apps from dropping rapid back-to-back presses of identical keys.
 
-## What's Inside (~75 KB Total)
+## What's Inside (~100 KB of Code)
 
 Yes, you really did clone the whole project—no missing binaries or hidden submodules:
 
 ```text
-server.py                      # ~26 KB — entire multi-compositor Wayland MCP server (7 tools)
+server.py                      # ~43 KB — entire multi-compositor Wayland MCP server (7 tools)
 config/ydotool-override.conf   # 0600 user socket + graphical-session.target systemd drop-in
 config/waypoint-kill.desktop   # No-terminal Kill Switch app launcher (pinnable to taskbar/dock)
 config/waypoint-resume.desktop # No-terminal Resume app launcher
@@ -160,11 +160,11 @@ You don't need to open a terminal to stop *or* resume it:
 - **Owner-only socket (`0600`)** inside `$XDG_RUNTIME_DIR` + seat-scoped `uaccess` (no `sudo` at runtime, no global `/dev/input/event*` read access).
 - **Zero connectors or API tokens:** No browser extensions, no SaaS OAuth permissions, and no app plugins to maintain or audit.
 - **MCP host per-tool gating** so you control which tools are auto-approved versus human-confirmed.
-- **Full 5-minute auditability:** the entire server is one ~26 KB Python file with zero hidden daemons or network listeners.
+- **Full 5-minute auditability:** the entire server is one ~43 KB Python file with zero hidden daemons or network listeners.
 
 ## Why `/dev/uinput` Instead of `xdg-desktop-portal` / `libei`?
 
-Portals and `libei` are designed for interactive remote-desktop sessions, bringing heavy session-negotiation plumbing that fights a stateless, stdio-driven MCP bridge. Pairing a `0600` user-space `ydotoold` socket with MCP-host per-tool approval keeps the attack surface transparent, the codebase ~26 KB, and input latency near-zero across every app on screen.
+Portals and `libei` are designed for interactive remote-desktop sessions, bringing heavy session-negotiation plumbing that fights a stateless, stdio-driven MCP bridge. Pairing a `0600` user-space `ydotoold` socket with MCP-host per-tool approval keeps the attack surface transparent, the codebase ~43 KB, and input latency near-zero across every app on screen.
 
 ## Known Scope & Limitations
 
