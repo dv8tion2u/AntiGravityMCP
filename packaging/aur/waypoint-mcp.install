@@ -1,0 +1,28 @@
+post_install() {
+  cat <<'EOF'
+==> Waypoint (waypoint-mcp) is installed locally — zero accounts, zero logins, zero open ports.
+==>
+==> 1. On Wayland, enable the 0600 user ydotoold service:
+==>      systemctl --user daemon-reload
+==>      systemctl --user enable --now ydotool.service
+==>
+==> 2. Add Waypoint to your AI client's MCP config (Claude Code, Cursor, Codex, Antigravity, etc.):
+==>      {
+==>        "mcpServers": {
+==>          "waypoint": {
+==>            "command": "/usr/bin/waypoint-mcp",
+==>            "env": {
+==>              "YDOTOOL_SOCKET": "/run/user/1000/.ydotool_socket"
+==>            }
+==>          }
+==>        }
+==>      }
+==>    (On X11, omit the "env" block — no ydotoold daemon is needed.)
+==>
+==> 3. Instant Kill Switch & Resume are now in your app menu ('Waypoint Kill Switch' / 'Waypoint Resume').
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

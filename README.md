@@ -2,9 +2,9 @@
 
 # Waypoint
 
-**Native Linux Wayland desktop control for any AI agent—in a single ~43 KB Python file.**
+**Offline Linux desktop control for any AI agent — the local, open-source Skydive alternative in a single ~43 KB Python file.**
 
-Zero X11 · Zero XWayland hacks · Zero cloud subscriptions · 100% local & auditable
+Zero accounts · Zero logins · Zero cloud · Zero open network ports · 100% local & auditable
 
 [![Pure Wayland](https://img.shields.io/badge/Wayland-Pure%20Native-38bdf8?style=flat-square)](https://dv8tion2u.github.io/waypoint/)
 [![Compositors](https://img.shields.io/badge/Desktops-KDE%20%7C%20Hyprland%20%7C%20Sway%20%7C%20wlroots%20%7C%20GNOME-34d399?style=flat-square)](#supported-wayland-compositors)
@@ -20,7 +20,9 @@ Zero X11 · Zero XWayland hacks · Zero cloud subscriptions · 100% local & audi
 
 ---
 
-**Waypoint** is **100% software-agnostic**: it runs whatever software you already have on your Linux desktop—browsers, LibreOffice, FreeCAD, Blender, Krita, terminals, proprietary Qt/GTK apps, or legacy web portals—with **zero connectors, zero app plugins, zero browser extensions, and zero OAuth tokens**. If a human can see it and click it on screen, Waypoint can drive it using only the native Wayland and kernel primitives Linux already ships.
+> **No accounts, no logins, no remote server.** "MCP server" just means a single ~43 KB Python file sitting in your home folder (or `/usr/bin`) that talks to your AI client over plain `stdin`/`stdout` pipes—zero network ports, zero cloud, works 100% offline.
+
+**Waypoint** is **100% software-agnostic**: it runs whatever software you already have on your Linux desktop—browsers, LibreOffice, FreeCAD, Blender, Krita, terminals, proprietary Qt/GTK apps, or legacy web portals—with **zero connectors, zero app plugins, zero browser extensions, and zero OAuth tokens**. If a human can see it and click it on screen, Waypoint can drive it using only the native Wayland, X11, and kernel primitives Linux already ships.
 
 It speaks the standard **Model Context Protocol (MCP)** over stdio, so it plugs straight into **Claude Code, Cursor, Codex, Antigravity, or local models** with zero vendor lock-in.
 
