@@ -51,12 +51,22 @@ detect_distro_family() {
   fi
 }
 
+detect_distro_name() {
+  if [[ -r /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    source /etc/os-release
+    echo "${PRETTY_NAME:-${NAME:-Linux}}"
+  else
+    echo "Linux"
+  fi
+}
+
 detect_backend() {
   if [[ -n "${WAYPOINT_BACKEND:-}" ]]; then
     echo "${WAYPOINT_BACKEND,,}"
     return
   fi
-  if [[ "${XDG_SESSION_TYPE:-}" == "x11" ]] || { [[ -n "${DISPLAY:-}" ]] && [[ -z "${WAYLAND_DISPLAY:-}" ]]; }; then
+  if [[ "${XDG_SESSION_TYPE:-}" == "x11" ]]; then
     echo "x11"
     return
   fi
@@ -66,6 +76,10 @@ detect_backend() {
   fi
   if [[ -n "${SWAYSOCK:-}" ]]; then
     echo "sway"
+    return
+  fi
+  if [[ "${XDG_SESSION_TYPE:-}" != "wayland" ]] && [[ -n "${DISPLAY:-}" ]] && [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+    echo "x11"
     return
   fi
   local desktop="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}"
@@ -151,12 +165,14 @@ print_install_hint() {
 }
 
 DISTRO="$(detect_distro_family)"
+DISTRO_NAME="$(detect_distro_name)"
 BACKEND="$(detect_backend)"
 
 echo ""
 echo "============================================================"
 echo "  Waypoint — Native Linux Desktop Control Installer"
 echo "============================================================"
+echo "  Distro detected:  $DISTRO_NAME [$DISTRO]"
 echo "  Desktop detected: $(backend_label "$BACKEND") [$BACKEND]"
 echo "  Install folder:   $REPO_DIR"
 echo "============================================================"

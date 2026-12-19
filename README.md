@@ -121,9 +121,9 @@ docs/                          # Static GitHub Pages landing site
 
 ## Requirements
 
-- **Desktop:** Linux on Wayland (KDE Plasma, Hyprland, Sway, wlroots, or GNOME).
+- **Desktop:** Linux on Wayland (KDE Plasma, Hyprland, Sway, wlroots, or GNOME), or X11 fallback (MX Linux, Linux Mint, Xfce, Cinnamon, Fluxbox, MATE).
 - **Python:** `3.12+` (`mcp>=2.0.0`, `pillow>=11.0.0`).
-- **System tools:** `ydotool` (`1.0.4+` with `ydotoold`) plus your compositor's native tools (checked automatically by `scripts/install.sh`).
+- **System tools:** On Wayland, `ydotool` (`1.0.4+` with `ydotoold`) plus your compositor's native tools; on X11, `xdotool`, `xrandr`, and `xfce4-screenshooter` / `scrot` (auto-detected and checked by `scripts/install.sh` with exact distro install commands).
 - **Kernel headers:** `/usr/include/linux/input-event-codes.h` for named key resolution (`linux-api-headers` on Arch/CachyOS, `kernel-headers` on Fedora, `linux-libc-dev` on Debian/Ubuntu).
 - **`/dev/uinput` write access:** On distros where your user cannot already write to `/dev/uinput`, add a seat-scoped `uaccess` rule (no `input` group required):
   ```bash

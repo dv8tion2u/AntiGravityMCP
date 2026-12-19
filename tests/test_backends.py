@@ -39,6 +39,17 @@ class TestBackendDetection(unittest.TestCase):
             ),
             "kde",
         )
+        # XDG_SESSION_TYPE=wayland or compositor signature wins even if WAYLAND_DISPLAY is stripped
+        self.assertEqual(
+            server._detect_backend(
+                {"XDG_SESSION_TYPE": "wayland", "DISPLAY": ":0", "XDG_CURRENT_DESKTOP": "KDE"}
+            ),
+            "kde",
+        )
+        self.assertEqual(
+            server._detect_backend({"HYPRLAND_INSTANCE_SIGNATURE": "abc123", "DISPLAY": ":0"}),
+            "hyprland",
+        )
 
     def test_env_signatures(self) -> None:
         self.assertEqual(
@@ -223,6 +234,8 @@ class TestX11KeysAndKillSwitch(unittest.TestCase):
         self.assertEqual(server._parse_x11_key_spec("Ctrl+c"), ["ctrl+c"])
         self.assertEqual(server._parse_x11_key_spec("Ctrl+Shift+t"), ["ctrl+shift+t"])
         self.assertEqual(server._parse_x11_key_spec("Super+d Escape"), ["super+d", "Escape"])
+        self.assertEqual(server._parse_x11_key_spec("Ctrl+-"), ["ctrl+minus"])
+        self.assertEqual(server._parse_x11_key_spec("Ctrl+/ Ctrl+. Menu PgDown"), ["ctrl+slash", "ctrl+period", "Menu", "Next"])
 
     def test_kill_switch_lockfile_blocks_input(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

@@ -80,7 +80,10 @@ def main() -> None:
     assert server.scroll(0)["ok"]
     assert server.key("Shift")["ok"]
     assert server.type_text("")["ok"]
-    server._run(["ydotool", "click", "0x00"])
+    if info["backend"] == "x11":
+        server._run(["xdotool", "getmouselocation"])
+    else:
+        server._run(["ydotool", "click", "0x00"])
     print("Direct primitive checks passed")
 
     asyncio.run(run_mcp_checks())

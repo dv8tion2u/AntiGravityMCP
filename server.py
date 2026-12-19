@@ -203,13 +203,16 @@ def _detect_backend(env: dict[str, str] | None = None) -> str:
         return override
 
     session_type = (e.get("XDG_SESSION_TYPE") or "").strip().lower()
-    if session_type == "x11" or (e.get("DISPLAY") and not e.get("WAYLAND_DISPLAY")):
+    if session_type == "x11":
         return "x11"
 
     if e.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return "hyprland"
     if e.get("SWAYSOCK"):
         return "sway"
+
+    if session_type != "wayland" and e.get("DISPLAY") and not e.get("WAYLAND_DISPLAY"):
+        return "x11"
 
     desktops = {
         part.strip().lower()
@@ -921,6 +924,7 @@ _X11_KEY_ALIASES: dict[str, str] = {
     "alt": "alt",
     "lalt": "Alt_L",
     "ralt": "Alt_R",
+    "altgr": "ISO_Level3_Shift",
     "shift": "shift",
     "lshift": "Shift_L",
     "rshift": "Shift_R",
@@ -944,6 +948,7 @@ _X11_KEY_ALIASES: dict[str, str] = {
     "pageup": "Prior",
     "page_up": "Prior",
     "pgdn": "Next",
+    "pgdown": "Next",
     "pagedown": "Next",
     "page_down": "Next",
     "home": "Home",
@@ -956,6 +961,22 @@ _X11_KEY_ALIASES: dict[str, str] = {
     "caps": "Caps_Lock",
     "prtsc": "Print",
     "print": "Print",
+    "menu": "Menu",
+    "minus": "minus",
+    "-": "minus",
+    "equal": "equal",
+    "equals": "equal",
+    "=": "equal",
+    "plus": "plus",
+    "[": "bracketleft",
+    "]": "bracketright",
+    ";": "semicolon",
+    "'": "apostrophe",
+    "`": "grave",
+    "\\": "backslash",
+    ",": "comma",
+    ".": "period",
+    "/": "slash",
 }
 
 _X11_BUTTONS: dict[str, str] = {
